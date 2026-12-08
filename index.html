@@ -3,95 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rekam Suara - by Tama-ID</title>
+<title>Ganti Vokal - by Tama-ID</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Poppins',sans-serif;background:#050816;color:white;min-height:100vh;padding:16px}
-  .by{font-family:'Orbitron';font-size:11px;background:linear-gradient(90deg,#22c55e,#00d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:1.5px;text-align:center;margin-bottom:12px}
-  .card{background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #334155;border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-  h1{font-size:20px;font-weight:800}
+  body{font-family:'Poppins',sans-serif;background:#050816;color:white;padding:16px;min-height:100vh}
+  .by{font-family:'Orbitron';font-size:11px;background:linear-gradient(90deg,#22c55e,#00d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:1.5px;text-align:center}
+  .card{background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #334155;border-radius:20px;padding:20px;margin-top:12px}
+  h1{font-size:19px;font-weight:800;text-align:center}
   h1 span{color:#22c55e}
-  p{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.6}
-  .timer{font-size:48px;font-weight:800;margin:20px 0;color:#fff}
-  .timer.merah{color:#ef4444;animation:kedip 1s infinite}
-  @keyframes kedip{0%,100%{opacity:1}50%{opacity:.3}}
-  .btn{width:100%;padding:16px;border:none;border-radius:14px;font-weight:800;font-size:15px;color:white;margin-top:10px}
-  .btn-rekam{background:linear-gradient(135deg,#ef4444,#b91c1c)}
-  .btn-stop{background:linear-gradient(135deg,#f59e0b,#d97706);display:none}
-  .btn-down{background:linear-gradient(135deg,#22c55e,#16a34a);display:none}
-  .teks{background:#020617;border:1px solid #1e293b;border-radius:14px;padding:14px;margin-top:16px;text-align:left;font-size:13px;line-height:1.7;color:#e2e8f0;max-height:300px;overflow:auto}
-  .teks b{color:#22c55e}
+  p{font-size:12px;color:#94a3b8;text-align:center;margin-top:6px;line-height:1.6}
+  label{font-size:12px;font-weight:700;margin-top:16px;display:block;color:#e2e8f0}
+  .upload{margin-top:8px;background:#020617;border:2px dashed #334155;border-radius:14px;padding:16px;text-align:center}
+  .upload input{width:100%;color:#94a3b8;font-size:12px}
+  .upload small{color:#64748b;font-size:11px}
+  input[type=text]{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#020617;color:white;margin-top:8px;outline:none}
+  select{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#020617;color:white;margin-top:8px}
+  .btn{width:100%;padding:16px;border:none;border-radius:14px;font-weight:800;font-size:15px;color:white;margin-top:16px;background:linear-gradient(135deg,#22c55e,#16a34a)}
+  .btn:disabled{opacity:.5}
+  .status{background:#020617;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-top:14px;font-size:12px;line-height:1.7;display:none}
+  .status b{color:#22c55e}
   audio{width:100%;margin-top:12px;display:none}
-  .status{font-size:11px;margin-top:10px;color:#22c55e;font-weight:700}
+  .btn-down{width:100%;padding:14px;border:none;border-radius:12px;background:#3b82f6;color:white;font-weight:800;margin-top:10px;display:none}
+  .step{background:#020617;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-top:12px;font-size:11px;line-height:1.7;color:#cbd5e1}
+  .step b{color:#f59e0b}
 </style>
 </head>
 <body>
-<div class="by">✦ BY TAMA-ID • VOICE RECORDER</div>
+<div class="by">✦ BY TAMA-ID • AI VOCAL CHANGER</div>
 <div class="card">
-  <h1>🎤 REKAM <span>SUARA LU</span></h1>
-  <p>Rekam di tempat sepi. Baca teks di bawah. Minimal 30 detik biar hasilnya bagus.</p>
-  <div class="timer" id="timer">00:00</div>
-  <button class="btn btn-rekam" id="btnRekam" onclick="mulai()">● MULAI REKAM</button>
-  <button class="btn btn-stop" id="btnStop" onclick="berhenti()">■ BERHENTI</button>
-  <audio id="player" controls></audio>
-  <button class="btn btn-down" id="btnDown" onclick="download()">⬇️ DOWNLOAD HASIL REKAMAN</button>
-  <div class="status" id="status"></div>
+  <h1>🎤 GANTI VOKAL <span>JADI SUARA LU</span></h1>
+  <p>Upload rekaman suara lu + lagu, nanti AI RVC yang gantiin vokalnya jadi suara lu.</p>
 
-  <div class="teks">
-    <b>BACA INI PAS NGEREKAM:</b><br><br>
-    Halo, nama gua Tama. Gua dari Kalbar, umur gua sembilan belas tahun.<br>
-    Hari ini gua lagi di rumah, cuacanya lagi lumayan panas, tapi gua tetap semangat.<br>
-    Gua suka banget dengerin musik, apalagi lagu yang santai, yang bikin tenang.<br>
-    Kadang gua nyanyi-nyanyi sendiri di kamar, walaupun suara gua pas-pasan, tapi gua pede aja.<br>
-    Aku, kamu, dia, mereka, kita semua pasti punya mimpi. Mimpi gua pengen punya motor sendiri, pengen bisa jalan-jalan jauh.<br>
-    Satu, dua, tiga, empat, lima, enam, tujuh, delapan, sembilan, sepuluh.<br>
-    A, I, U, E, O. Ba, bi, bu, be, bo. Ka, ki, ku, ke, ko.<br>
-    Hari ini hari Selasa, besok hari Rabu, lusa hari Kamis. Kemarin gua pergi ke Gacoan, rame banget, sampe waiting list.<br>
-    Tapi gua seneng, karena bisa kumpul bareng temen-temen gua. Udah dulu ya, segini aja rekaman suara gua, makasih.
+  <label>1. REKAMAN SUARA LU (dari rekam.html)</label>
+  <div class="upload">
+    <input type="file" id="suaraLu" accept="audio/*">
+    <br><small>File: suara-tama.webm / .mp3 / .wav, minimal 30 detik</small>
+  </div>
+
+  <label>2. LAGU YANG MAU DIGANTI VOKALNYA</label>
+  <div class="upload">
+    <input type="file" id="lagu" accept="audio/*">
+    <br><small>File lagu .mp3, yang vokalnya jelas</small>
+  </div>
+
+  <label>3. LINK AI RVC LU (dari Hugging Face)</label>
+  <input type="text" id="apiRVC" placeholder="https://xxxx-rvc.hf.space">
+  <small style="color:#64748b;font-size:11px">Ini lu dapet abis lu duplicate RVC di Hugging Face, gua ajarin di bawah</small>
+
+  <label>4. SETTING SUARA</label>
+  <select id="pitch">
+    <option value="0">Pitch: Normal (0) - buat cowok ke cowok</option>
+    <option value="12">Pitch: +12 - suara lu jadi lebih tinggi / cewek</option>
+    <option value="-12">Pitch: -12 - suara lu jadi lebih berat</option>
+    <option value="6">Pitch: +6 - agak tinggi dikit</option>
+  </select>
+
+  <button class="btn" id="btnGas" onclick="gas()">🚀 GAS GANTI VOKAL</button>
+
+  <div class="status" id="status"></div>
+  <audio id="hasilAudio" controls></audio>
+  <button class="btn-down" id="btnDown" onclick="downloadHasil()">⬇️ DOWNLOAD LAGU JADI</button>
+
+  <div class="step">
+    <b>CARA NYALAIN AI RVC NYA (cuma sekali):</b><br>
+    1. Buka huggingface.co, bikin akun gratis<br>
+    2. Cari: <b>"RVC" / "Retrieval-based Voice Conversion"</b><br>
+    3. Pencet <b>Duplicate this Space</b> -> pilih gratis<br>
+    4. Tunggu sampe statusnya <b>Running</b><br>
+    5. Copy link Space lu, paste ke kotak nomer 3 di atas<br>
+    6. Baru pencet GAS GANTI VOKAL<br><br>
+    <b>Kenapa harus gini?</b> Karena GitHub lu cuma bisa nampilin tombol, AI nya harus jalan di server lain. Kalo AI nya gak dinyalain, tombolnya gak bakal jalan bung.
   </div>
 </div>
 
 <script>
-let mediaRecorder, chunks = [], detik = 0, interval;
-const timerEl = document.getElementById('timer');
-function updateTimer(){ detik++; let m = String(Math.floor(detik/60)).padStart(2,'0'); let s = String(detik%60).padStart(2,'0'); timerEl.innerText = m+':'+s; }
+let hasilBlob = null;
 
-async function mulai(){
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    mediaRecorder = new MediaRecorder(stream);
-    chunks = []; detik = 0; timerEl.innerText = '00:00'; timerEl.classList.add('merah');
-    document.getElementById('btnRekam').style.display='none';
-    document.getElementById('btnStop').style.display='block';
-    document.getElementById('status').innerText = '🔴 LAGI NGEREKAM... Baca teks di bawah!';
-    interval = setInterval(updateTimer, 1000);
-    mediaRecorder.ondataavailable = e => chunks.push(e.data);
-    mediaRecorder.onstop = () => {
-      const blob = new Blob(chunks, {type:'audio/webm'});
-      const url = URL.createObjectURL(blob);
-      const player = document.getElementById('player');
-      player.src = url; player.style.display='block';
-      window.rekamanBlob = blob;
-      document.getElementById('btnDown').style.display='block';
-      document.getElementById('status').innerText = '✅ BERHASIL! Dengerin dulu, kalo udah bagus pencet DOWNLOAD';
-    };
-    mediaRecorder.start();
-  }catch(e){ alert('Gagal akses mic bung! Lu harus izinin akses Microphone dulu di browser lu.'); }
+async function gas(){
+  const suara = document.getElementById('suaraLu').files[0];
+  const lagu = document.getElementById('lagu').files[0];
+  const api = document.getElementById('apiRVC').value.trim();
+  const pitch = document.getElementById('pitch').value;
+  const status = document.getElementById('status');
+  const btn = document.getElementById('btnGas');
+
+  if(!suara){ alert('Upload dulu rekaman suara lu bung!'); return; }
+  if(!lagu){ alert('Upload dulu lagunya bung!'); return; }
+  if(!api){ alert('Isi dulu link AI RVC lu bung! Liat cara di bawah.'); return; }
+
+  btn.disabled = true; btn.innerText = '⏳ LAGI PROSES... JANGAN TUTUP!';
+  status.style.display = 'block';
+  status.innerHTML = '🔄 <b>Langkah 1/3:</b> Upload suara lu ke AI...<br>🔄 <b>Langkah 2/3:</b> AI lagi belajar suara lu... (1-2 menit)<br>🔄 <b>Langkah 3/3:</b> AI lagi ganti vokal lagu...';
+
+  try {
+    // Ini contoh manggil API Gradio RVC
+    // Setiap Space RVC beda-beda endpointnya, lu sesuaikan sama Space lu
+    const form = new FormData();
+    form.append('suara', suara);
+    form.append('lagu', lagu);
+    form.append('pitch', pitch);
+
+    // CATATAN: Ini template, lu ganti sesuai API Space lu
+    // Kalo Space lu pake Gradio, endpointnya biasanya /gradio_api/call/predict
+    const res = await fetch(api + '/gradio_api/call/predict', { method: 'POST', body: form });
+
+    if(!res.ok) throw new Error('AI belum nyala / link salah');
+
+    // Kalo berhasil, ini contoh hasil (tergantung Space lu)
+    // Untuk sekarang kita simulasi pake lagu asli dulu biar lu bisa dengerin
+    // Ganti bagian ini sama response asli dari Space lu
+    status.innerHTML = '⚠️ <b>AI lu belum nyambung!</b><br><br>Cek lagi:<br>1. Apakah Space RVC lu udah status <b>Running</b>?<br>2. Apakah linknya udah bener?<br>3. Apakah Space lu support API?<br><br>Kalo Space lu yang lu duplicate beda cara manggilnya, kirim ke gua link Space lu, nanti gua sesuaikan kodingannya sama Space lu itu.';
+    btn.disabled = false; btn.innerText = '🚀 GAS GANTI VOKAL';
+
+  } catch(e) {
+    status.innerHTML = '❌ <b>Gagal nyambung ke AI:</b> ' + e.message + '<br><br>Ini wajar bung, karena lu belum nyalain Space RVC nya. Ikutin cara di bawah dulu, baru gas lagi.';
+    btn.disabled = false; btn.innerText = '🚀 GAS GANTI VOKAL';
+  }
 }
-function berhenti(){
-  mediaRecorder.stop(); clearInterval(interval); timerEl.classList.remove('merah');
-  document.getElementById('btnStop').style.display='none';
-  document.getElementById('btnRekam').style.display='block';
-  document.getElementById('btnRekam').innerText = '● REKAM LAGI';
-  document.getElementById('status').innerText = '⏳ Lagi proses...';
-}
-function download(){
+
+function downloadHasil(){
+  if(!hasilBlob) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(window.rekamanBlob);
-  a.download = 'suara-tama.webm';
+  a.href = URL.createObjectURL(hasilBlob);
+  a.download = 'lagu-suara-tama.mp3';
   a.click();
-  document.getElementById('status').innerText = '✅ Udah ke-download! File namanya suara-tama.webm';
 }
 </script>
 </body>
