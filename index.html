@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rekam Suara - by Tama-ID</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins',sans-serif;background:#050816;color:white;min-height:100vh;padding:16px}
+  .by{font-family:'Orbitron';font-size:11px;background:linear-gradient(90deg,#22c55e,#00d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:1.5px;text-align:center;margin-bottom:12px}
+  .card{background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #334155;border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  h1{font-size:20px;font-weight:800}
+  h1 span{color:#22c55e}
+  p{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.6}
+  .timer{font-size:48px;font-weight:800;margin:20px 0;color:#fff}
+  .timer.merah{color:#ef4444;animation:kedip 1s infinite}
+  @keyframes kedip{0%,100%{opacity:1}50%{opacity:.3}}
+  .btn{width:100%;padding:16px;border:none;border-radius:14px;font-weight:800;font-size:15px;color:white;margin-top:10px}
+  .btn-rekam{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+  .btn-stop{background:linear-gradient(135deg,#f59e0b,#d97706);display:none}
+  .btn-down{background:linear-gradient(135deg,#22c55e,#16a34a);display:none}
+  .teks{background:#020617;border:1px solid #1e293b;border-radius:14px;padding:14px;margin-top:16px;text-align:left;font-size:13px;line-height:1.7;color:#e2e8f0;max-height:300px;overflow:auto}
+  .teks b{color:#22c55e}
+  audio{width:100%;margin-top:12px;display:none}
+  .status{font-size:11px;margin-top:10px;color:#22c55e;font-weight:700}
+</style>
+</head>
+<body>
+<div class="by">✦ BY TAMA-ID • VOICE RECORDER</div>
+<div class="card">
+  <h1>🎤 REKAM <span>SUARA LU</span></h1>
+  <p>Rekam di tempat sepi. Baca teks di bawah. Minimal 30 detik biar hasilnya bagus.</p>
+  <div class="timer" id="timer">00:00</div>
+  <button class="btn btn-rekam" id="btnRekam" onclick="mulai()">● MULAI REKAM</button>
+  <button class="btn btn-stop" id="btnStop" onclick="berhenti()">■ BERHENTI</button>
+  <audio id="player" controls></audio>
+  <button class="btn btn-down" id="btnDown" onclick="download()">⬇️ DOWNLOAD HASIL REKAMAN</button>
+  <div class="status" id="status"></div>
+
+  <div class="teks">
+    <b>BACA INI PAS NGEREKAM:</b><br><br>
+    Halo, nama gua Tama. Gua dari Kalbar, umur gua sembilan belas tahun.<br>
+    Hari ini gua lagi di rumah, cuacanya lagi lumayan panas, tapi gua tetap semangat.<br>
+    Gua suka banget dengerin musik, apalagi lagu yang santai, yang bikin tenang.<br>
+    Kadang gua nyanyi-nyanyi sendiri di kamar, walaupun suara gua pas-pasan, tapi gua pede aja.<br>
+    Aku, kamu, dia, mereka, kita semua pasti punya mimpi. Mimpi gua pengen punya motor sendiri, pengen bisa jalan-jalan jauh.<br>
+    Satu, dua, tiga, empat, lima, enam, tujuh, delapan, sembilan, sepuluh.<br>
+    A, I, U, E, O. Ba, bi, bu, be, bo. Ka, ki, ku, ke, ko.<br>
+    Hari ini hari Selasa, besok hari Rabu, lusa hari Kamis. Kemarin gua pergi ke Gacoan, rame banget, sampe waiting list.<br>
+    Tapi gua seneng, karena bisa kumpul bareng temen-temen gua. Udah dulu ya, segini aja rekaman suara gua, makasih.
+  </div>
+</div>
+
+<script>
+let mediaRecorder, chunks = [], detik = 0, interval;
+const timerEl = document.getElementById('timer');
+function updateTimer(){ detik++; let m = String(Math.floor(detik/60)).padStart(2,'0'); let s = String(detik%60).padStart(2,'0'); timerEl.innerText = m+':'+s; }
+
+async function mulai(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    chunks = []; detik = 0; timerEl.innerText = '00:00'; timerEl.classList.add('merah');
+    document.getElementById('btnRekam').style.display='none';
+    document.getElementById('btnStop').style.display='block';
+    document.getElementById('status').innerText = '🔴 LAGI NGEREKAM... Baca teks di bawah!';
+    interval = setInterval(updateTimer, 1000);
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(chunks, {type:'audio/webm'});
+      const url = URL.createObjectURL(blob);
+      const player = document.getElementById('player');
+      player.src = url; player.style.display='block';
+      window.rekamanBlob = blob;
+      document.getElementById('btnDown').style.display='block';
+      document.getElementById('status').innerText = '✅ BERHASIL! Dengerin dulu, kalo udah bagus pencet DOWNLOAD';
+    };
+    mediaRecorder.start();
+  }catch(e){ alert('Gagal akses mic bung! Lu harus izinin akses Microphone dulu di browser lu.'); }
+}
+function berhenti(){
+  mediaRecorder.stop(); clearInterval(interval); timerEl.classList.remove('merah');
+  document.getElementById('btnStop').style.display='none';
+  document.getElementById('btnRekam').style.display='block';
+  document.getElementById('btnRekam').innerText = '● REKAM LAGI';
+  document.getElementById('status').innerText = '⏳ Lagi proses...';
+}
+function download(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(window.rekamanBlob);
+  a.download = 'suara-tama.webm';
+  a.click();
+  document.getElementById('status').innerText = '✅ Udah ke-download! File namanya suara-tama.webm';
+}
+</script>
+</body>
+</html>
